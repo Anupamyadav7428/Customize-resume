@@ -1,18 +1,22 @@
 from fastapi import FastAPI
-from app.core.exception_handler import register_exception_handler
-from app.services.resume_loader import ResumeLoader
+
 from app.api.routes import resume
+from app.core.config import settings
+from app.core.exception_handler import register_exception_handler
 
 
-app=FastAPI(
-    title="AI Resume Builder",
+app = FastAPI(
+    title=settings.APP_NAME,
     version="1.0.0"
 )
 
 register_exception_handler(app)
-
 app.include_router(resume.router)
 
-@app.get('/')
-def run():
-    return "App is running"
+
+@app.get("/")
+def health_check():
+    return {
+        "success": True,
+        "message": "AI Resume Builder API is running"
+    }
