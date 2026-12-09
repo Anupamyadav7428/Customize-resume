@@ -1,3 +1,25 @@
-.myenv
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# virtual envs
+venv/
+.venv/
 .myenv/
-.github
+
+# python
+__pycache__/
+*.pyc
+
+# notebooks
+main.ipynb
+.ipynb_checkpoints/
+
+# personal files
+*.pdf
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
