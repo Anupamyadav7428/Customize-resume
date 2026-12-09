@@ -77,7 +77,35 @@ class ResumeExtractor:
             raise
 
         except Exception as exc:
+            # OpenRouter can reject a request before generation when its
+            # estimated maximum cost exceeds the account's available credits.
+            provider_status = getattr(exc, "status_code", None)
+
+            if provider_status == 402:
+                raise AppException(
+                    message=(
+                        "OpenRouter has insufficient available credits for this "
+                        "request's maximum cost. Set OPENROUTER_MAX_TOKENS=1024 "
+                        "in backend/.env and retry, or add credits to your "
+                        "OpenRouter account. If the error continues, use a "
+                        "lower-cost model/provider."
+                    ),
+                    status_code=402
+                ) from exc
+
+            if provider_status == 429:
+                raise AppException(
+                    message=(
+                        "The selected OpenRouter model/provider is rate-limited. "
+                        "Wait and retry, or switch to another available provider."
+                    ),
+                    status_code=429
+                ) from exc
+
             raise AppException(
-                message="Resume information extraction failed. Check the OpenRouter model and structured-output support.",
+                message=(
+                    "Resume information extraction failed. Verify that the "
+                    "selected OpenRouter model supports tool/function calling."
+                ),
                 status_code=502
             ) from exc
