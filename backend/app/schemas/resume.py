@@ -97,8 +97,22 @@ class ResumeProfile(BaseModel):
     experience: list[Experience] = Field(default_factory=list)
 
     # These are populated by deterministic Python processing later.
-    total_experience_months: Optional[int] = Field(default=None)
-    total_experience_label: Optional[str] = Field(default=None)
+    total_experience_months: Optional[int] = Field(
+        default=None,
+        description="Calculated professional experience in months, excluding internships."
+    )
+    total_experience_label: Optional[str] = Field(
+        default=None,
+        description="Human-readable professional experience, excluding internships."
+    )
+    internship_experience_months: Optional[int] = Field(
+        default=None,
+        description="Calculated internship experience in months, reported separately."
+    )
+    internship_experience_label: Optional[str] = Field(
+        default=None,
+        description="Human-readable internship experience, reported separately."
+    )
     experience_gaps: list[TimelineGap] = Field(default_factory=list)
 
     projects: list[Project] = Field(default_factory=list)
