@@ -1,46 +1,51 @@
-from langchain_community.document_loaders import PyMuPDFLoader
 from pathlib import Path
+from typing import Any
+
+from langchain_community.document_loaders import PyMuPDFLoader
+
 from app.core.exceptions import AppException
 
+
 class ResumeLoader:
+
     @staticmethod
-    def load(file_path: Path):
-        if not file_path.exists():
+    def load(file_path: Path) -> dict[str, Any]:
+        if not file_path.exists() or not file_path.is_file():
             raise AppException(
                 message="Resume file not found",
                 status_code=404
             )
+
         try:
-            loader=PyMuPDFLoader(str(file_path))
-            documents=loader.load()
+            documents = PyMuPDFLoader(str(file_path)).load()
+
             if not documents:
                 raise AppException(
                     message="Unable to extract content from resume",
                     status_code=422
                 )
-            pages=[]
-            for document in documents:
-                pages.append(document.page_content)
-            
-            text='\n\n'.join(pages).strip()
-            if not text:
+
+            extracted_text = "\n\n".join(
+                document.page_content for document in documents
+            ).strip()
+
+            if not extracted_text:
                 raise AppException(
-                    message="file is empty",
+                    message="No readable text found in the PDF. The file may be scanned or image-only.",
                     status_code=422
                 )
+
             return {
                 "documents": documents,
-                "extracted_text": text,
-                "total_pages": len(documents) 
+                "extracted_text": extracted_text,
+                "total_pages": len(documents)
             }
+
         except AppException:
             raise
 
         except Exception as exc:
             raise AppException(
-                message="Failed to load resume",
-                status_code=500
+                message="Failed to read the uploaded PDF",
+                status_code=422
             ) from exc
-
-
-
