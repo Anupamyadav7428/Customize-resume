@@ -1,4 +1,4 @@
-from pydantic import BaseSetting, SettingConfigDict
+from pydantic_settings import BaseSetting, SettingConfigDict
 
 
 class Setting(BaseSetting):

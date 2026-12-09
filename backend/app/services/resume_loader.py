@@ -5,7 +5,7 @@ from app.core.exceptions import AppException
 class ResumeLoader:
     @staticmethod
     def load(file_path: Path):
-        if not file_path:
+        if not file_path.exists():
             raise AppException(
                 message="Resume file not found",
                 status_code=404
