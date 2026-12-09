@@ -82,7 +82,7 @@ def _parse_interval(duration: str | None, as_of: date) -> tuple[int, int] | None
     end = _parse_date_token(tokens[1], as_of)
 
     # For a year-only end date, include the full calendar year.
-    if end is not None and re.fullmatch(r"\\d{4}", tokens[1]):
+    if end is not None and re.fullmatch(r"\d{4}", tokens[1]):
         end = (end[0], 12)
 
     if start is None or end is None:
