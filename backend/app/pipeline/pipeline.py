@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.exceptions import AppException
+from app.services.experience_calculator import ExperienceCalculator
 from app.services.resume_extractor import ResumeExtractor
 from app.services.resume_loader import ResumeLoader
 
@@ -20,6 +21,10 @@ class ResumePipeline:
             resume_profile = self.resume_extractor.extract(
                 resume_data["extracted_text"]
             )
+
+            # Step 3: Calculate professional and internship experience
+            # deterministically from the extracted date ranges.
+            resume_profile = ExperienceCalculator.calculate(resume_profile)
 
             return {
                 "total_pages": resume_data["total_pages"],
