@@ -9,7 +9,9 @@ class Settings(BaseSettings):
 
     OPENROUTER_API_KEY: str | None = None
     OPENROUTER_MODEL: str | None = None
-    OPENROUTER_MAX_TOKENS: int = 4096
+    # Keep the reserved completion budget modest to reduce OpenRouter's
+    # maximum-cost preflight requirement. Override in .env when necessary.
+    OPENROUTER_MAX_TOKENS: int = 2048
 
     model_config = SettingsConfigDict(
         env_file=".env",
